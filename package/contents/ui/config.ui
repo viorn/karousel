@@ -30,6 +30,16 @@
                                             </widget>
                                         </item>
                                         <item>
+                                            <widget class="QCheckBox" name="kcfg_floatingByDefault">
+                                                <property name="text">
+                                                    <string>Open new windows floating by default</string>
+                                                </property>
+                                                <property name="toolTip">
+                                                    <string>New windows stay floating unless a window rule sets tile to true</string>
+                                                </property>
+                                            </widget>
+                                        </item>
+                                        <item>
                                             <widget class="QCheckBox" name="kcfg_cursorFollowsFocus">
                                                 <property name="text">
                                                     <string>Cursor follows focus (experimental)</string>

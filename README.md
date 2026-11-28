@@ -147,6 +147,16 @@ and could overflow the bottom of the tiling area. This fork:
 With no minimum heights declared (the usual case) the layout is identical to
 upstream.
 
+### Floating by default
+
+Some applications misbehave when Karousel tiles them automatically. The
+`Behavior` tab has an "Open new windows floating by default" checkbox: when
+enabled, a new window is tiled only if a window rule explicitly says
+`"tile": true` (`kfind` and the JetBrains dialogs in the default rules still
+tile). Everything else opens floating and can be tiled manually with the
+toggle-floating shortcut. Configuration changes need a script restart; already
+open windows are re-evaluated then too.
+
 > **Reloading the script breaks touchpad gestures.** KWin 6.3's `SwipeGestureHandler`
 > has an empty destructor and never unregisters its gesture, so after
 > `unloadScript` + `loadDeclarativeScript` the gesture registry is left with a
