@@ -2,16 +2,19 @@ class WindowRuleEnforcer {
     private readonly preferFloating: ClientMatcher;
     private readonly preferTiling: ClientMatcher;
     private readonly followCaption: RegExp;
+    private readonly config: WindowRuleEnforcer.Config;
 
-    constructor(windowRules: WindowRule[]) {
+    constructor(windowRules: WindowRule[], config: WindowRuleEnforcer.Config) {
         const [floatRegex, tileRegex, followCaptionRegex] = WindowRuleEnforcer.createWindowRuleRegexes(windowRules);
         this.preferFloating = new ClientMatcher(floatRegex);
         this.preferTiling = new ClientMatcher(tileRegex);
         this.followCaption = followCaptionRegex;
+        this.config = config;
     }
 
     public shouldTile(kwinClient: KwinClient) {
         return this.preferTiling.matches(kwinClient) || (
+            !this.config.floatingByDefault &&
             kwinClient.normalWindow &&
             !kwinClient.transient &&
             !kwinClient.modal &&
@@ -92,5 +95,11 @@ class WindowRuleEnforcer {
 
     private static wrapParens(str: string) {
         return "(" + str + ")";
+    }
+}
+
+namespace WindowRuleEnforcer {
+    export interface Config {
+        floatingByDefault: boolean;
     }
 }

@@ -125,6 +125,11 @@ const configDef = [
         default: true,
     },
     {
+        name: "floatingByDefault",
+        type: "Bool",
+        default: false,
+    },
+    {
         name: "cursorFollowsFocus",
         type: "Bool",
         default: false,
