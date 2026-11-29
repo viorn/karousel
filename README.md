@@ -35,7 +35,6 @@ Here's the default ones:
 | Shortcut                 | Action                                                                                                                         |
 | ---                      | ---                                                                                                                            |
 | Meta+Space               | Toggle floating                                                                                                                |
-| Meta+Ctrl+Shift+S        | Save the current window state to a window rule                                                                                 |
 | Meta+A                   | Move focus left                                                                                                                |
 | Meta+D                   | Move focus right (Clashes with default KDE shortcuts, may require manual remapping)                                            |
 | Meta+W                   | Move focus up (Clashes with default KDE shortcuts, may require manual remapping)                                               |
@@ -157,32 +156,6 @@ enabled, a new window is tiled only if a window rule explicitly says
 tile). Everything else opens floating and can be tiled manually with the
 toggle-floating shortcut. Configuration changes need a script restart; already
 open windows are re-evaluated then too.
-
-### Saving the window state to a rule
-
-With "Open new windows floating by default" you start with a normal KDE desktop
-and tile the windows you care about manually. `Meta+Ctrl+Shift+S` (Karousel:
-_Save window state to rule_) remembers the current state of the focused window
-in the window rules, so you never have to edit the rules JSON by hand:
-
-- a floating window is saved as `"tile": false`,
-- a tiled window is saved as `"tile": true` together with the current column
-  width (`"width": <pixels>`), which is used as the starting width the next time
-  a window of this class is tiled,
-- if a rule for this window class already exists, it is **updated in place** —
-  only `tile` and `width` change, the pattern and the position in the list are
-  kept, so saving the same window twice never duplicates anything,
-- rules scoped by a caption and catch-all rules (`"class": ".*"`) are left
-  alone; when there is no rule for the class yet, a new one with a regex-escaped
-  literal class is appended.
-
-The rules are written to `[Script-karousel] windowRules` in `kwinrc` through a
-small D-Bus helper (`~/.local/bin/karousel-rules`, service
-`org.karousel.Rules`), which `karousel-toolbox install` sets up along with its
-D-Bus activation file. It needs `python3-dbus` and `python3-gobject`
-(`sudo pacman -S python-dbus python-gobject`); without them the action shows a
-failure notification and the rules stay unchanged. The updated rules are applied
-to new windows immediately, without restarting the script.
 
 > **Reloading the script breaks touchpad gestures.** KWin 6.3's `SwipeGestureHandler`
 > has an empty destructor and never unregisters its gesture, so after

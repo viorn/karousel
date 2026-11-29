@@ -7,9 +7,6 @@ class World {
     private readonly screenResizedDelayer: Delayer;
 
     constructor(config: Config) {
-        saveRules.finished.connect(() => notificationWindowRuleSaved.sendEvent());
-        saveRules.failed.connect(() => notificationWindowRuleSaveFailed.sendEvent());
-
         const focusPasser = new FocusPassing.Passer();
         this.workspaceSignalManager = initWorkspaceSignalHandlers(this, focusPasser);
 

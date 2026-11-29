@@ -12,7 +12,6 @@ class ClientWrapper {
         constructInitialState: (client: ClientWrapper) => ClientState.State,
         public transientFor: ClientWrapper | null,
         private readonly rulesSignalManager: SignalManager | null,
-        preferredWidth?: number,
     ) {
         this.kwinClient = kwinClient;
         this.transientFor = transientFor;
@@ -22,7 +21,7 @@ class ClientWrapper {
         }
         this.signalManager = ClientWrapper.initSignalManager(this);
         this.rulesSignalManager = rulesSignalManager;
-        this.preferredWidth = preferredWidth ?? kwinClient.frameGeometry.width.round();
+        this.preferredWidth = kwinClient.frameGeometry.width.round();
         this.manipulatingGeometry = new Doer();
         this.lastPlacement = null;
         this.stateManager = new ClientState.Manager(constructInitialState(this));

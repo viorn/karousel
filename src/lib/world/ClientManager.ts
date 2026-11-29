@@ -3,7 +3,6 @@ class ClientManager {
     private readonly clientMap: Map<KwinClient, ClientWrapper>;
     private lastFocusedClient: KwinClient|null;
     private readonly windowRuleEnforcer: WindowRuleEnforcer;
-    private windowRules: WindowRule[];
 
     constructor(
         config: Config,
@@ -25,7 +24,6 @@ class ClientManager {
             notificationInvalidWindowRules.sendEvent();
             log("failed to parse windowRules:", error);
         }
-        this.windowRules = parsedWindowRules;
         this.windowRuleEnforcer = new WindowRuleEnforcer(parsedWindowRules, config);
     }
 
@@ -34,7 +32,6 @@ class ClientManager {
 
         let constructState: (client: ClientWrapper) => ClientState.State;
         let desktop: Desktop | undefined;
-        let preferredWidth: number | undefined;
         if (kwinClient.dock) {
             constructState = () => new ClientState.Docked(this.world, kwinClient);
         } else if (
@@ -44,10 +41,6 @@ class ClientManager {
         ) {
             Clients.makeTileable(kwinClient);
             console.assert(Clients.canTileNow(kwinClient));
-            const ruleWidth = this.windowRuleEnforcer.getPreferredWidth(kwinClient);
-            if (ruleWidth !== undefined) {
-                preferredWidth = clamp(ruleWidth, 1, desktop.tilingArea.width);
-            }
             constructState = (client: ClientWrapper) => new ClientState.Tiled(this.world, client, desktop!.grid);
         } else {
             constructState = (client: ClientWrapper) => new ClientState.Floating(this.world, client, this.config, false);
@@ -58,7 +51,6 @@ class ClientManager {
             constructState,
             this.findTransientFor(kwinClient),
             this.windowRuleEnforcer.initClientSignalManager(this.world, kwinClient),
-            preferredWidth,
         );
         this.clientMap.set(kwinClient, client);
     }
@@ -131,19 +123,6 @@ class ClientManager {
             return;
         }
         this.floatClient(client);
-    }
-
-    // Remembers the current state of this window in the rule for its window class
-    // and persists the rules to the script configuration.
-    // A rule for the same window class is updated in place, never duplicated.
-    public saveWindowRule(kwinClient: KwinClient) {
-        const window = this.findTiledWindow(kwinClient);
-        const tile = window !== null;
-        const width = window !== null ? window.column.getWidth().round() : undefined;
-        this.windowRules = WindowRules.update(this.windowRules, kwinClient.resourceClass, tile, width);
-        this.windowRuleEnforcer.setRules(this.windowRules);
-        saveRules.arguments = [WindowRules.serialize(this.windowRules)];
-        saveRules.call();
     }
 
     public pinClient(kwinClient: KwinClient) {

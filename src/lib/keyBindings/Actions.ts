@@ -180,13 +180,6 @@ class Actions {
         cm.toggleFloatingClient(Workspace.activeWindow);
     };
 
-    public readonly saveStateToRule = (cm: ClientManager) => {
-        if (Workspace.activeWindow === null) {
-            return;
-        }
-        cm.saveWindowRule(Workspace.activeWindow);
-    };
-
     public readonly columnMoveLeft = (cm: ClientManager, dm: DesktopManager, window: Window, column: Column, grid: Grid) => {
         grid.moveColumnLeft(column);
     };

@@ -46,25 +46,6 @@ Item {
         urgency: Notification.HighUrgency
     }
 
-    Notification {
-        id: notificationWindowRuleSaved
-        componentName: "plasma_workspace"
-        eventId: "notification"
-        title: "Karousel"
-        text: "Window state saved to rule"
-        urgency: Notification.NormalUrgency
-    }
-
-    Notification {
-        id: notificationWindowRuleSaveFailed
-        componentName: "plasma_workspace"
-        eventId: "notification"
-        title: "Karousel"
-        text: "Failed to save window state to rule, please review your Karousel installation"
-        flags: Notification.Persistent
-        urgency: Notification.HighUrgency
-    }
-
     SwipeGestureHandler {
         direction: SwipeGestureHandler.Direction.Left
         fingerCount: 3
@@ -88,15 +69,5 @@ Item {
         path: "/component/kwin"
         method: "invokeShortcut"
         arguments: ["MoveMouseToFocus"]
-    }
-
-    DBusCall {
-        id: saveRules
-
-        service: "org.karousel.Rules"
-        path: "/Rules"
-        dbusInterface: "org.karousel.Rules"
-        method: "saveWindowRules"
-        arguments: []
     }
 }

@@ -7,12 +7,6 @@ function getKeyBindings(world: World, actions: Actions): KeyBinding[] {
             action: () => world.do(actions.windowToggleFloating),
         },
         {
-            name: "save-state-to-rule",
-            description: "Save window state to rule",
-            defaultKeySequence: "Meta+Ctrl+Shift+S",
-            action: () => world.do(actions.saveStateToRule),
-        },
-        {
             name: "focus-left",
             description: "Move focus left",
             defaultKeySequence: "Meta+Ctrl+H",
