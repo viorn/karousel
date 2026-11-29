@@ -1,15 +1,30 @@
 class WindowRuleEnforcer {
-    private readonly preferFloating: ClientMatcher;
-    private readonly preferTiling: ClientMatcher;
-    private readonly followCaption: RegExp;
+    private preferFloating: ClientMatcher;
+    private preferTiling: ClientMatcher;
+    private followCaption: RegExp;
+    private windowRules: WindowRule[];
     private readonly config: WindowRuleEnforcer.Config;
 
     constructor(windowRules: WindowRule[], config: WindowRuleEnforcer.Config) {
+        this.config = config;
+        this.preferFloating = new ClientMatcher(WindowRuleEnforcer.emptyRegex());
+        this.preferTiling = new ClientMatcher(WindowRuleEnforcer.emptyRegex());
+        this.followCaption = WindowRuleEnforcer.emptyRegex();
+        this.windowRules = [];
+        this.setRules(windowRules);
+    }
+
+    // Allows changing the rules at runtime (after "save state to rule")
+    public setRules(windowRules: WindowRule[]) {
+        this.windowRules = windowRules;
         const [floatRegex, tileRegex, followCaptionRegex] = WindowRuleEnforcer.createWindowRuleRegexes(windowRules);
         this.preferFloating = new ClientMatcher(floatRegex);
         this.preferTiling = new ClientMatcher(tileRegex);
         this.followCaption = followCaptionRegex;
-        this.config = config;
+    }
+
+    public getRules() {
+        return this.windowRules;
     }
 
     public shouldTile(kwinClient: KwinClient) {
@@ -24,6 +39,20 @@ class WindowRuleEnforcer {
             !Clients.isFullScreenGeometry(kwinClient) &&
             !this.preferFloating.matches(kwinClient)
         );
+    }
+
+    // Width remembered in a matching tiling rule, if any.
+    public getPreferredWidth(kwinClient: KwinClient) {
+        for (const windowRule of this.windowRules) {
+            if (windowRule.width === undefined) {
+                continue;
+            }
+            if (!WindowRules.matches(windowRule, kwinClient)) {
+                continue;
+            }
+            return windowRule.width;
+        }
+        return undefined;
     }
 
     public initClientSignalManager(world: World, kwinClient: KwinClient) {
@@ -52,15 +81,15 @@ class WindowRuleEnforcer {
         const tileRegexes: string[] = [];
         const followCaptionRegexes: string[] = [];
         for (const windowRule of windowRules) {
-            const ruleClass = WindowRuleEnforcer.parseRegex(windowRule.class);
-            const ruleCaption = WindowRuleEnforcer.parseRegex(windowRule.caption);
+            const ruleClass = WindowRules.parseRegex(windowRule.class);
+            const ruleCaption = WindowRules.parseRegex(windowRule.caption);
             const ruleString = ClientMatcher.getRuleString(
                 WindowRuleEnforcer.wrapParens(ruleClass),
                 WindowRuleEnforcer.wrapParens(ruleCaption),
             );
 
             (windowRule.tile ? tileRegexes : floatRegexes).push(ruleString);
-            if (ruleCaption !== ".*") {
+            if (WindowRules.hasCaptionScope(windowRule)) {
                 followCaptionRegexes.push(ruleClass);
             }
         }
@@ -72,17 +101,13 @@ class WindowRuleEnforcer {
         ];
     }
 
-    private static parseRegex(rawRule: string | undefined) {
-        if (rawRule === undefined || rawRule === "" || rawRule === ".*") {
-            return ".*";
-        } else {
-            return rawRule;
-        }
+    private static emptyRegex() {
+        return new RegExp("a^"); // match nothing
     }
 
     private static joinRegexes(regexes: string[]) {
         if (regexes.length === 0) {
-            return new RegExp("a^"); // match nothing
+            return WindowRuleEnforcer.emptyRegex();
         }
 
         if (regexes.length === 1) {

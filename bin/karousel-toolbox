@@ -25,6 +25,13 @@ STATE_DIR="$DATA_DIR/karousel-toolbox"
 BACKUP_ROOT="$STATE_DIR/backups"
 SHORTCUTS_SAVED="$STATE_DIR/karousel-shortcuts.kconf"
 
+# D-Bus-хелпер сохранения правил (действие «save state to rule»).
+# KWin-скрипт не умеет писать конфиг, поэтому JSON с правилами уходит в
+# активируемый по требованию сервис org.karousel.Rules.
+RULES_HELPER="$HOME/.local/bin/karousel-rules"
+RULES_SERVICE_DIR="$DATA_DIR/dbus-1/services"
+RULES_SERVICE_FILE="$RULES_SERVICE_DIR/org.karousel.Rules.service"
+
 DEFAULT_SRC="$HOME/Data/my/sources/karousel"
 
 # ---------------------------------------------------------------- вывод
@@ -63,6 +70,51 @@ kwin_reconfigure() {
     else
         warn "KWin не запущен (или недоступен по D-Bus) — изменения применятся при следующем входе в сеанс"
     fi
+}
+
+install_rules_helper() { # install_rules_helper <src>
+    local src=$1 helper_src="$src/bin/karousel-rules"
+    if [ ! -f "$helper_src" ]; then
+        warn "в исходниках нет bin/karousel-rules — действие «save state to rule» не сможет сохранять правила"
+        return 1
+    fi
+    step "устанавливаю D-Bus-хелпер сохранения правил"
+    mkdir -p "$HOME/.local/bin" "$RULES_SERVICE_DIR"
+    install -m 755 "$helper_src" "$RULES_HELPER"
+    cat > "$RULES_SERVICE_FILE" <<EOF
+[D-BUS Service]
+Name=org.karousel.Rules
+Exec=$RULES_HELPER
+EOF
+    chmod 644 "$RULES_SERVICE_FILE"
+    ok "хелпер: $RULES_HELPER (D-Bus: org.karousel.Rules)"
+    if /usr/bin/python3 -c 'import dbus, dbus.service, gi; from gi.repository import GLib' >/dev/null 2>&1; then
+        ok "зависимости хелпера на месте (python3-dbus, python3-gobject)"
+    else
+        warn "нет python3-dbus / python3-gobject: «save state to rule» не сохранит правило."
+        warn "Установи: sudo pacman -S python-dbus python-gobject   (Debian/Ubuntu: python3-dbus python3-gobject)"
+    fi
+}
+
+remove_rules_helper() {
+    local removed=0
+    if [ -f "$RULES_SERVICE_FILE" ] && grep -q 'org\.karousel\.Rules' "$RULES_SERVICE_FILE"; then
+        rm -f "$RULES_SERVICE_FILE"
+        removed=1
+    fi
+    if [ -f "$RULES_HELPER" ] && grep -q 'karousel-rules' "$RULES_HELPER"; then
+        rm -f "$RULES_HELPER"
+        removed=1
+    fi
+    if [ "$removed" = 1 ]; then
+        ok "D-Bus-хелпер сохранения правил удалён"
+    else
+        info "  D-Bus-хелпер сохранения правил уже не установлен"
+    fi
+}
+
+rules_helper_installed() {
+    [ -x "$RULES_HELPER" ] && [ -f "$RULES_SERVICE_FILE" ]
 }
 
 script_loaded() {
@@ -397,6 +449,10 @@ cmd_install() {
     fi
     ok "пакет установлен: $DATA_DIR/kwin/scripts/$PLUGIN_ID"
 
+    # D-Bus-хелпер живёт вне пакета (kpackagetool6 его не ставит),
+    # поэтому ставим/обновляем его здесь.
+    install_rules_helper "$src" || true
+
     # вернуть ранее сохранённые (в т.ч. переназначенные вручную) клавиши Karousel
     if [ -s "$SHORTCUTS_SAVED" ]; then
         local restored
@@ -510,6 +566,10 @@ cmd_uninstall() {
         info "  пакет уже не установлен"
     fi
 
+    # 5b. убрать D-Bus-хелпер сохранения правил
+    step "убираю D-Bus-хелпер сохранения правил"
+    remove_rules_helper
+
     # 6. опционально: полный откат конфигов до состояния перед установкой
     if [ "$restore_config" = 1 ]; then
         local pre; pre=$(preinstall_backup)
@@ -614,6 +674,11 @@ cmd_status() {
     local nb=0
     [ -d "$BACKUP_ROOT" ] && nb=$(ls -1d "$BACKUP_ROOT"/*/ 2>/dev/null | wc -l)
     info "  бэкапов:      $nb ($BACKUP_ROOT)"
+    if rules_helper_installed; then
+        info "  правила:      save state to rule → D-Bus-хелпер установлен"
+    else
+        info "  правила:      D-Bus-хелпер не установлен (save state to rule не сохранит правило)"
+    fi
     if [ "$nb" -gt 0 ]; then info "  последний:    $(latest_backup)"; fi
     local pre; pre=$(preinstall_backup)
     if [ -n "$pre" ]; then info "  «до установки»: $pre"; fi
@@ -907,6 +972,12 @@ $SCRIPT_NAME — установка/удаление KWin-скрипта $PLUGIN
   $SCRIPT_NAME shortcuts [--all] [--free]
       какие сочетания реально назначены, какие нет и кто занял конфликтующие клавиши
       --free  дополнительно показать реально свободные комбинации
+
+  Действие «save state to rule» (Meta+Ctrl+Shift+S) сохраняет текущее состояние
+  активного окна (плавающее/тайлинговое + ширину колонки) в правило для его класса
+  в [Script-karousel] windowRules. Существующее правило для этого класса
+  обновляется, дубликаты не добавляются. Для записи в kwinrc install ставит
+  D-Bus-хелпер ${RULES_HELPER/#$HOME/~} (сервис org.karousel.Rules).
 
   Конфиги: ${KWINRC/#$HOME/~}, ${GSA/#$HOME/~}
   Состояние и бэкапы: ${STATE_DIR/#$HOME/~}
