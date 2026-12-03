@@ -186,7 +186,7 @@ class ClientManager {
             if (!(client.stateManager.getState() instanceof ClientState.Floating)) {
                 continue;
             }
-            if (client.transientFor !== null) {
+            if (client.transientFor !== null || kwinClient.transient) {
                 continue;
             }
             if (!Clients.canTileEver(kwinClient)) {
@@ -211,10 +211,11 @@ class ClientManager {
         }
 
         if (tiledAny) {
-            // the action doesn't move focus, so nothing centers or scrolls the new columns otherwise
-            const lastColumn = desktop.grid.getLastColumn();
-            if (lastColumn !== null) {
-                desktop.scrollToColumn(lastColumn, false);
+            // the action doesn't move focus, so nothing centers or scrolls the grid otherwise;
+            // show the focused column (the new columns are inserted next to it), or the last column
+            const columnToShow = desktop.grid.getLastFocusedColumn() ?? desktop.grid.getLastColumn();
+            if (columnToShow !== null) {
+                desktop.scrollToColumn(columnToShow, false);
             }
         }
     }
