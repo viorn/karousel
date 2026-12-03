@@ -174,6 +174,52 @@ class ClientManager {
         }
     }
 
+    public tileAllFloatingOnCurrentDesktop() {
+        const desktop = this.desktopManager.getCurrentDesktop();
+        if (desktop === undefined) {
+            return;
+        }
+
+        let tiledAny = false;
+
+        for (const [kwinClient, client] of Array.from(this.clientMap.entries())) {
+            if (!(client.stateManager.getState() instanceof ClientState.Floating)) {
+                continue;
+            }
+            if (client.transientFor !== null || kwinClient.transient) {
+                continue;
+            }
+            if (!Clients.canTileEver(kwinClient)) {
+                continue;
+            }
+            if (kwinClient.minimized || kwinClient.fullScreen || Clients.isFullScreenGeometry(kwinClient)) {
+                continue;
+            }
+            if (!Clients.isOnVirtualDesktop(kwinClient, desktop.kwinDesktop)) {
+                continue;
+            }
+            if (kwinClient.activities.length !== 0 && !kwinClient.activities.includes(Workspace.currentActivity)) {
+                continue;
+            }
+
+            Clients.makeTileable(kwinClient);
+            client.stateManager.setState(
+                () => new ClientState.Tiled(this.world, client, desktop.grid),
+                FocusPassing.Type.None,
+            );
+            tiledAny = true;
+        }
+
+        if (tiledAny) {
+            // the action doesn't move focus, so nothing centers or scrolls the grid otherwise;
+            // show the focused column (the new columns are inserted next to it), or the last column
+            const columnToShow = desktop.grid.getLastFocusedColumn() ?? desktop.grid.getLastColumn();
+            if (columnToShow !== null) {
+                desktop.scrollToColumn(columnToShow, false);
+            }
+        }
+    }
+
     public hasClient(kwinClient: KwinClient) {
         return this.clientMap.has(kwinClient);
     }

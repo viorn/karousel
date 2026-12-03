@@ -35,6 +35,7 @@ Here's the default ones:
 | Shortcut                 | Action                                                                                                                         |
 | ---                      | ---                                                                                                                            |
 | Meta+Space               | Toggle floating                                                                                                                |
+| Meta+Shift+Space         | Tile all floating windows on the current desktop                                                                               |
 | Meta+A                   | Move focus left                                                                                                                |
 | Meta+D                   | Move focus right (Clashes with default KDE shortcuts, may require manual remapping)                                            |
 | Meta+W                   | Move focus up (Clashes with default KDE shortcuts, may require manual remapping)                                               |
