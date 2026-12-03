@@ -7,6 +7,13 @@ function getKeyBindings(world: World, actions: Actions): KeyBinding[] {
             action: () => world.do(actions.windowToggleFloating),
         },
         {
+            name: "windows-tile-all",
+            description: "Tile all floating windows on the current desktop",
+            comment: "One-way: never floats a window",
+            defaultKeySequence: "Meta+Shift+Space",
+            action: () => world.do(actions.windowsTileAll),
+        },
+        {
             name: "focus-left",
             description: "Move focus left",
             defaultKeySequence: "Meta+Ctrl+H",

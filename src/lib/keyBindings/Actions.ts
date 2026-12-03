@@ -180,6 +180,10 @@ class Actions {
         cm.toggleFloatingClient(Workspace.activeWindow);
     };
 
+    public readonly windowsTileAll = (cm: ClientManager, dm: DesktopManager) => {
+        cm.tileAllFloatingOnCurrentDesktop();
+    };
+
     public readonly columnMoveLeft = (cm: ClientManager, dm: DesktopManager, window: Window, column: Column, grid: Grid) => {
         grid.moveColumnLeft(column);
     };
