@@ -130,4 +130,19 @@ tests.register("Gesture scroll focus", 15, () => {
         world.gestureScrollFinish();
         Assert.assert(workspaceMock.activeWindow === client1);
     }
+
+    // A gesture doesn't steal the focus from a floating window
+    {
+        const { qtMock, workspaceMock, world } = init(config);
+        const [client1, client2, client3] = workspaceMock.createClientsWithWidths(384, 768, 384);
+        qtMock.fireShortcut("karousel-focus-start");
+        Assert.assert(workspaceMock.activeWindow === client1);
+
+        qtMock.fireShortcut("karousel-window-toggle-floating");
+        Assert.assert(workspaceMock.activeWindow === client1);
+
+        world.gestureScroll(392);
+        world.gestureScrollFinish();
+        Assert.assert(workspaceMock.activeWindow === client1, { message: "the focus should stay on the floating window" });
+    }
 });

@@ -246,6 +246,11 @@ class ClientManager {
         return this.findTiledWindowOfClient(client);
     }
 
+    public isFloating(kwinClient: KwinClient) {
+        const client = this.clientMap.get(kwinClient);
+        return client !== undefined && client.stateManager.getState() instanceof ClientState.Floating;
+    }
+
     private findTiledWindowOfClient(client: ClientWrapper): Window|null {
         const clientState = client.stateManager.getState();
         if (clientState instanceof ClientState.Tiled) {

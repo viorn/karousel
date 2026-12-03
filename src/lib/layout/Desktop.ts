@@ -141,13 +141,13 @@ class Desktop {
         this.setScroll(this.gestureScrollXInitial + this.config.gestureScrollStep * amount, false);
     }
 
-    public gestureScrollFinish(focusedWindow: Window|null) {
+    public gestureScrollFinish(focusedWindow: Window|null, allowFocusChange: boolean) {
         const scrolledRight = this.scrollX > this.gestureScrollXInitial!;
         const scrolled = this.scrollX !== this.gestureScrollXInitial;
         this.gestureScrollXInitial = null;
 
         const visibleRange = this.getCurrentVisibleRange();
-        if (scrolled && this.config.gestureScrollFocus) {
+        if (scrolled && this.config.gestureScrollFocus && allowFocusChange) {
             // After a gesture the user is looking at the window in the middle of the screen, so
             // focus it even if the previously focused window is still visible. Otherwise the focus
             // stays on a window the user isn't looking at, and it gets restored (along with the
@@ -166,7 +166,7 @@ class Desktop {
             }
         }
 
-        if (focusedWindow !== null && !Range.contains(visibleRange, focusedWindow.column)) {
+        if (allowFocusChange && focusedWindow !== null && !Range.contains(visibleRange, focusedWindow.column)) {
             // the focused window is no longer visible, find a new window to focus
             const focusTargetColumn = scrolledRight ?
                 this.grid.getLeftmostVisibleColumn(visibleRange) :

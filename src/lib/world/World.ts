@@ -142,11 +142,14 @@ class World {
 
     public gestureScrollFinish() {
         this.do((clientManager, desktopManager) => {
-            const focusedWindow = Workspace.activeWindow === null ? null : clientManager.findTiledWindow(Workspace.activeWindow);
+            const activeWindow = Workspace.activeWindow;
+            const focusedWindow = activeWindow === null ? null : clientManager.findTiledWindow(activeWindow);
             const currentDesktop = desktopManager.getCurrentDesktop();
             if (currentDesktop !== undefined) {
                 console.assert(focusedWindow === null || focusedWindow.column.grid.desktop === currentDesktop);
-                currentDesktop.gestureScrollFinish(focusedWindow);
+                // A floating window is where the user is working, so the gesture must not steal its focus.
+                const allowFocusChange = activeWindow === null || !clientManager.isFloating(activeWindow);
+                currentDesktop.gestureScrollFinish(focusedWindow, allowFocusChange);
             }
         });
     }

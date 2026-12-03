@@ -128,7 +128,9 @@ at the edge. On a tie the already focused window stays, so the focus doesn't
 flicker between two equally distant windows. The window is then scrolled entirely
 into view, exactly as if it had been clicked — even when it was already focused,
 which is the common case and used to leave it partially off-screen. Gestures
-which don't scroll don't touch the focus.
+which don't scroll don't touch the focus, and neither do gestures made while a
+floating window is active — it keeps the focus and the gesture only scrolls the
+tiled windows behind it.
 
 ### Minimum window height is respected
 Upstream splits a column evenly without looking at the clients' minimum heights
