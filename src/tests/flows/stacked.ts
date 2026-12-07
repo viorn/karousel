@@ -66,3 +66,25 @@ tests.register("Stacked re-cascades when the focus changes", 1, () => {
         message: "the newly focused window must move to the bottom of the cascade",
     });
 });
+
+tests.register("Stacked keeps its width on a delayed geometry echo", 1, () => {
+    const config = getDefaultConfig();
+    const { qtMock, workspaceMock } = init(config);
+
+    const [first, second] = workspaceMock.createClients(2);
+    workspaceMock.activeWindow = second;
+    qtMock.fireShortcut("karousel-window-move-left");
+    Assert.grid(config, tilingArea, 100, [[first, second]], true);
+
+    const preStackGeometry = first.getActualFrameGeometry();
+
+    qtMock.fireShortcut("karousel-column-toggle-stacked");
+    Assert.grid(config, tilingArea, 100, [[first, second]], true, [0]);
+
+    // KWin delivers frameGeometryChanged asynchronously; re-fire the event that
+    // the stacking arrange produced, now that the doer guard is no longer active.
+    first.frameGeometryChanged.fire(preStackGeometry);
+    Assert.grid(config, tilingArea, 100, [[first, second]], true, [0], {
+        message: "a delayed echo of our own arrange must not shrink the column",
+    });
+});

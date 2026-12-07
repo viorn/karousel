@@ -118,8 +118,14 @@ class ClientWrapper {
     }
 
     public isManipulatingGeometry(newGeometry: QmlRect | null) {
-        if (newGeometry !== null && newGeometry === this.lastPlacement) {
-            return true;
+        if (newGeometry !== null && this.lastPlacement !== null) {
+            // Compare by value: `frameGeometry` hands out a new rect object on every
+            // read, so an identity check against `lastPlacement` never matches and
+            // delayed `frameGeometryChanged` signals from our own placements would be
+            // mistaken for external changes (e.g. shrinking a stacked column).
+            if (rectEquals(newGeometry, roundQtRect(this.lastPlacement))) {
+                return true;
+            }
         }
         return this.manipulatingGeometry.isDoing();
     }
