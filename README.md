@@ -193,6 +193,16 @@ window's column, appends them below the existing ones in desktop scan order and
 stacks the column. Other columns are untouched, emptied columns disappear, and
 a floating focus or an empty class does nothing.
 
+### Stacked columns show every window's top strip
+
+The focused window of a stacked column is drawn last in the cascade, at the
+bottom slot and on top of the others. Every other window keeps its position in
+the stack order and peeks out above it, which exposes its top strip: the title
+bar for windows with server-side decorations, the top of the client area (for
+example the tab bar) for client-side-decorated apps like Firefox. Changing the
+focus inside the stack moves the newly focused window to the bottom slot and
+re-cascades the column.
+
 ### Install
 
 ```bash
