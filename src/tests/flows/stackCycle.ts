@@ -46,3 +46,59 @@ tests.register("Stack cycle visits every window and wraps", 3, () => {
     });
     Assert.grid(config, tilingArea, 100, grid, true, [0]);
 });
+
+tests.register("Stack cycle does nothing outside a stack", 2, () => {
+    const config = getDefaultConfig();
+    const { qtMock, workspaceMock } = init(config);
+
+    // A non-stacked column with two windows, plus a single-window column on the right
+    const [first, second, neighbour] = workspaceMock.createClients(3);
+    workspaceMock.activeWindow = second;
+    qtMock.fireShortcut("karousel-window-move-left");
+    Assert.grid(config, tilingArea, 100, [[first, second], [neighbour]], true);
+
+    qtMock.fireShortcut("karousel-focus-stack-next");
+    Assert.assert(workspaceMock.activeWindow === second, {
+        message: "a non-stacked column must not cycle",
+    });
+    Assert.grid(config, tilingArea, 100, [[first, second], [neighbour]], true);
+
+    qtMock.fireShortcut("karousel-focus-stack-previous");
+    Assert.assert(workspaceMock.activeWindow === second, {
+        message: "a non-stacked column must not cycle backwards",
+    });
+    Assert.grid(config, tilingArea, 100, [[first, second], [neighbour]], true);
+
+    // A single-window column
+    workspaceMock.activeWindow = neighbour;
+    qtMock.fireShortcut("karousel-focus-stack-next");
+    Assert.assert(workspaceMock.activeWindow === neighbour, {
+        message: "a single-window column must not move focus",
+    });
+    qtMock.fireShortcut("karousel-focus-stack-previous");
+    Assert.assert(workspaceMock.activeWindow === neighbour, {
+        message: "a single-window column must not move focus",
+    });
+    Assert.grid(config, tilingArea, 100, [[first, second], [neighbour]], true);
+});
+
+tests.register("Stack cycle does nothing for a floating window", 1, () => {
+    const config = getDefaultConfig();
+    const { qtMock, workspaceMock } = init(config);
+
+    const [first, second] = workspaceMock.createClients(2);
+    workspaceMock.activeWindow = second;
+    qtMock.fireShortcut("karousel-window-move-left");
+    qtMock.fireShortcut("karousel-column-toggle-stacked");
+    qtMock.fireShortcut("karousel-window-toggle-floating");
+    Assert.assert(workspaceMock.activeWindow === second);
+
+    qtMock.fireShortcut("karousel-focus-stack-next");
+    Assert.assert(workspaceMock.activeWindow === second, {
+        message: "a floating window has no stack to cycle",
+    });
+    qtMock.fireShortcut("karousel-focus-stack-previous");
+    Assert.assert(workspaceMock.activeWindow === second, {
+        message: "a floating window has no stack to cycle",
+    });
+});

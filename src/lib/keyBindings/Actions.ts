@@ -88,11 +88,17 @@ class Actions {
     };
 
     public readonly focusStackNext = (cm: ClientManager, dm: DesktopManager, window: Window, column: Column) => {
+        if (!column.isStacked() || column.getWindowCount() < 2) {
+            return;
+        }
         const nextWindow = column.getBelowWindow(window) ?? column.getFirstWindow();
         nextWindow.focus();
     };
 
     public readonly focusStackPrevious = (cm: ClientManager, dm: DesktopManager, window: Window, column: Column) => {
+        if (!column.isStacked() || column.getWindowCount() < 2) {
+            return;
+        }
         const previousWindow = column.getAboveWindow(window) ?? column.getLastWindow();
         previousWindow.focus();
     };
