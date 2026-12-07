@@ -178,6 +178,14 @@ toggle-stacked shortcut is left alone. This applies when a window opens tiled,
 when it is tiled manually, and when "Tile all floating windows" runs it; it
 needs a script restart like every other setting.
 
+The setting only applies to windows that become tiled after it is enabled. To
+group windows that are already open, bind `windows-group-same-class` in KDE
+System Settings (no key is assigned by default). It scans all tiled windows on
+the current desktop, left to right and top to bottom, and for every class with
+two or more windows moves all of them into the column of the first one, in scan
+order. Columns that become empty disappear and the target column is forced into
+stacked mode. It ignores both grouping settings and the current stacked state.
+
 ### Install
 
 ```bash
