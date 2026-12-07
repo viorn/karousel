@@ -28,3 +28,41 @@ tests.register("Stacked", 5, () => {
     qtMock.fireShortcut("karousel-column-toggle-stacked");
     Assert.grid(config, tilingArea, 100, grid, true);
 });
+
+tests.register("Stacked puts the focused window last in the cascade", 1, () => {
+    const config = getDefaultConfig();
+    const { qtMock, workspaceMock } = init(config);
+
+    const [first, second, third] = workspaceMock.createClients(3);
+    workspaceMock.activeWindow = second;
+    qtMock.fireShortcut("karousel-window-move-left");
+    workspaceMock.activeWindow = third;
+    qtMock.fireShortcut("karousel-window-move-left");
+    Assert.grid(config, tilingArea, 100, [[first, second, third]], true);
+
+    workspaceMock.activeWindow = second;
+    qtMock.fireShortcut("karousel-column-toggle-stacked");
+    Assert.grid(config, tilingArea, 100, [[first, second, third]], true, [0], {
+        message: "the focused window must be at the bottom of the cascade, the others in list order",
+    });
+});
+
+tests.register("Stacked re-cascades when the focus changes", 1, () => {
+    const config = getDefaultConfig();
+    const { qtMock, workspaceMock } = init(config);
+
+    const [first, second, third] = workspaceMock.createClients(3);
+    workspaceMock.activeWindow = second;
+    qtMock.fireShortcut("karousel-window-move-left");
+    workspaceMock.activeWindow = third;
+    qtMock.fireShortcut("karousel-window-move-left");
+
+    workspaceMock.activeWindow = third;
+    qtMock.fireShortcut("karousel-column-toggle-stacked");
+    Assert.grid(config, tilingArea, 100, [[first, second, third]], true, [0]);
+
+    qtMock.fireShortcut("karousel-focus-up"); // focuses `second`
+    Assert.grid(config, tilingArea, 100, [[first, second, third]], true, [0], {
+        message: "the newly focused window must move to the bottom of the cascade",
+    });
+});

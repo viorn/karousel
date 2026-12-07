@@ -350,6 +350,19 @@ class Column {
         }
     }
 
+    private getStackOrder() {
+        const stackOrder: Window[] = [];
+        for (const window of this.windows.iterator()) {
+            if (window !== this.focusTaker) {
+                stackOrder.push(window);
+            }
+        }
+        if (this.focusTaker !== null && this.windows.contains(this.focusTaker)) {
+            stackOrder.push(this.focusTaker);
+        }
+        return stackOrder;
+    }
+
     public arrangeStacked(x: number) {
         const nWindows = this.windows.length();
         const windowWidth = this.width - (nWindows - 1) * this.grid.config.stackOffsetX;
@@ -357,7 +370,7 @@ class Column {
 
         let windowX = x;
         let windowY = this.grid.desktop.tilingArea.y;
-        for (const window of this.windows.iterator()) {
+        for (const window of this.getStackOrder()) {
             window.arrange(windowX, windowY, windowWidth, windowHeight);
             windowX += this.grid.config.stackOffsetX;
             windowY += this.grid.config.stackOffsetY;
@@ -367,17 +380,8 @@ class Column {
     }
 
     public arrangeZ() {
-        for (const window of this.windows.iterator()) {
-            if (window === this.focusTaker) {
-                break;
-            }
+        for (const window of this.getStackOrder()) {
             window.raise();
-        }
-        for (const window of this.windows.iteratorReverse()) {
-            window.raise();
-            if (window === this.focusTaker) {
-                break;
-            }
         }
     }
 
@@ -446,6 +450,7 @@ class Column {
         this.focusTaker = window;
         if (this.stacked) {
             this.arrangeZ();
+            this.grid.desktop.forceArrange();
         }
     }
 

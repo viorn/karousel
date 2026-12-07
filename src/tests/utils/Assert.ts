@@ -197,9 +197,18 @@ namespace Assert {
             );
         }
 
+        function getStackOrder(column: MockKwinClient[]) {
+            const activeWindow = Workspace.activeWindow;
+            const focusedIndex = activeWindow === null ? -1 : column.indexOf(activeWindow as MockKwinClient);
+            if (focusedIndex < 0) {
+                return column;
+            }
+            return column.slice(0, focusedIndex).concat(column.slice(focusedIndex + 1), [column[focusedIndex]]);
+        }
+
         for (let iColumn = 0; iColumn < nColumns; iColumn++) {
-            const column = grid[iColumn];
             const stacked = stackedColumns.includes(iColumn);
+            const column = stacked ? getStackOrder(grid[iColumn]) : grid[iColumn];
             const getRect = stacked ? getRectInGridStacked : getRectInGrid;
             const nWindows = column.length;
             for (let iWindow = 0; iWindow < nWindows; iWindow++) {
