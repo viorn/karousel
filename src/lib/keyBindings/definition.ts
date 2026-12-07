@@ -19,6 +19,11 @@ function getKeyBindings(world: World, actions: Actions): KeyBinding[] {
             action: () => world.do(actions.windowsGroupSameClass),
         },
         {
+            name: "windows-group-focused-class",
+            description: "Gather all tiled windows of the focused window's class into a stack on the current desktop",
+            action: () => world.doIfTiledFocused(actions.windowsGroupFocusedClass),
+        },
+        {
             name: "focus-left",
             description: "Move focus left",
             defaultKeySequence: "Meta+Ctrl+H",

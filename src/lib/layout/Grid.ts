@@ -161,6 +161,37 @@ class Grid {
         }
     }
 
+    public gatherClassIntoColumn(resourceClass: string, targetColumn: Column) {
+        const normalizedResourceClass = normalizeResourceClass(resourceClass);
+        if (normalizedResourceClass === "") {
+            return;
+        }
+
+        let memberCount = 0;
+        const windowsToMove: Window[] = [];
+        for (const column of this.columns.iterator()) {
+            for (const window of column.getWindows()) {
+                if (normalizeResourceClass(window.client.kwinClient.resourceClass) !== normalizedResourceClass) {
+                    continue;
+                }
+                memberCount++;
+                if (column !== targetColumn) {
+                    windowsToMove.push(window);
+                }
+            }
+        }
+
+        if (memberCount < 2) {
+            return;
+        }
+
+        for (const window of windowsToMove) {
+            window.moveToColumn(targetColumn, true, FocusPassing.Type.None);
+        }
+        targetColumn.setStacked(true);
+        this.desktop.onLayoutChanged();
+    }
+
     private columnsSetX(firstMovedColumn: Column|null) {
         const lastUnmovedColumn = firstMovedColumn === null ? this.columns.getLast() : this.columns.getPrev(firstMovedColumn);
         let x = lastUnmovedColumn === null ? 0 : lastUnmovedColumn.getRight() + this.config.gapsInnerHorizontal;
