@@ -94,6 +94,28 @@ class Grid {
         return lastFocusedColumn.getFocusTaker();
     }
 
+    public getStackColumnForClass(resourceClass: string) {
+        const normalizedResourceClass = normalizeResourceClass(resourceClass);
+        if (normalizedResourceClass === "") {
+            return null;
+        }
+
+        const lastFocusedColumn = this.getLastFocusedColumn();
+        if (lastFocusedColumn !== null &&
+            lastFocusedColumn.isStacked() &&
+            lastFocusedColumn.hasWindowOfClass(normalizedResourceClass)
+        ) {
+            return lastFocusedColumn;
+        }
+
+        for (const column of this.columns.iteratorReverse()) {
+            if (column.isStacked() && column.hasWindowOfClass(normalizedResourceClass)) {
+                return column;
+            }
+        }
+        return null;
+    }
+
     private columnsSetX(firstMovedColumn: Column|null) {
         const lastUnmovedColumn = firstMovedColumn === null ? this.columns.getLast() : this.columns.getPrev(firstMovedColumn);
         let x = lastUnmovedColumn === null ? 0 : lastUnmovedColumn.getRight() + this.config.gapsInnerHorizontal;

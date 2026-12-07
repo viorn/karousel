@@ -15,6 +15,7 @@ interface Config {
     floatingByDefault: boolean;
     cursorFollowsFocus: boolean;
     stackColumnsByDefault: boolean;
+    groupSameClass: boolean;
     resizeNeighborColumn: boolean;
     reMaximize: boolean;
     skipSwitcher: boolean;

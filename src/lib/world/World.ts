@@ -46,6 +46,7 @@ class World {
             stackOffsetY: config.stackOffsetY,
             offScreenOpacity: config.offScreenOpacity / 100.0,
             stackColumnsByDefault: config.stackColumnsByDefault,
+            groupSameClass: config.groupSameClass,
             resizeNeighborColumn: config.resizeNeighborColumn,
             reMaximize: config.reMaximize,
             skipSwitcher: config.skipSwitcher,

@@ -5,6 +5,7 @@ interface LayoutConfig {
     stackOffsetY: number;
     offScreenOpacity: number;
     stackColumnsByDefault: boolean;
+    groupSameClass: boolean;
     resizeNeighborColumn: boolean;
     reMaximize: boolean;
     skipSwitcher: boolean;

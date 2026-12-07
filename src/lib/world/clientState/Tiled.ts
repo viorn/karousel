@@ -9,7 +9,7 @@ namespace ClientState {
             this.defaultState = { skipSwitcher: client.kwinClient.skipSwitcher };
             Tiled.prepareClientForTiling(client, grid.config);
 
-            const column = new Column(grid, grid.getLastFocusedColumn() ?? grid.getLastColumn());
+            const column = Tiled.getColumnForClient(client, grid);
             const window = new Window(client, column);
 
             this.window = window;
@@ -206,6 +206,16 @@ namespace ClientState {
             } else {
                 return null;
             }
+        }
+
+        private static getColumnForClient(client: ClientWrapper, grid: Grid) {
+            if (grid.config.stackColumnsByDefault && grid.config.groupSameClass) {
+                const column = grid.getStackColumnForClass(client.kwinClient.resourceClass);
+                if (column !== null) {
+                    return column;
+                }
+            }
+            return new Column(grid, grid.getLastFocusedColumn() ?? grid.getLastColumn());
         }
 
         private static moveWindowToGrid(window: Window, grid: Grid) {

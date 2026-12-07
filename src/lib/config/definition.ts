@@ -140,6 +140,11 @@ const configDef = [
         default: false,
     },
     {
+        name: "groupSameClass",
+        type: "Bool",
+        default: false,
+    },
+    {
         name: "resizeNeighborColumn",
         type: "Bool",
         default: false,

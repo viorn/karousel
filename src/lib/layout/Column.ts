@@ -76,6 +76,19 @@ class Column {
         return this.width;
     }
 
+    public isStacked() {
+        return this.stacked;
+    }
+
+    public hasWindowOfClass(normalizedResourceClass: string) {
+        for (const window of this.windows.iterator()) {
+            if (normalizeResourceClass(window.client.kwinClient.resourceClass) === normalizedResourceClass) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public getMinWidth() {
         let maxMinWidth = Column.minWidth;
         for (const window of this.windows.iterator()) {
