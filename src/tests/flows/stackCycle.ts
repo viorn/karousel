@@ -102,3 +102,23 @@ tests.register("Stack cycle does nothing for a floating window", 1, () => {
         message: "a floating window has no stack to cycle",
     });
 });
+
+tests.register("Stack cycle does nothing for a single-window stack", 1, () => {
+    const config = getDefaultConfig();
+    config.stackColumnsByDefault = true; // a lone window still counts as stacked then
+    const { qtMock, workspaceMock } = init(config);
+
+    const [only] = workspaceMock.createClients(1);
+    let activations = 0;
+    workspaceMock.windowActivated.connect(() => activations++);
+
+    qtMock.fireShortcut("karousel-focus-stack-next");
+    qtMock.fireShortcut("karousel-focus-stack-previous");
+
+    Assert.assert(workspaceMock.activeWindow === only, {
+        message: "a single-window stack must keep the focus",
+    });
+    Assert.equal(activations, 0, {
+        message: "a single-window stack must not re-activate the window",
+    });
+});

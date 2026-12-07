@@ -44,6 +44,8 @@ Here's the default ones:
 | (unassigned)             | Move focus to the previous window in grid                                                                                      |
 | Meta+Home                | Move focus to start                                                                                                            |
 | Meta+End                 | Move focus to end                                                                                                              |
+| Meta+Tab                 | Focus the next window in the stack (Wraps from the last window to the first)                                                   |
+| Meta+Shift+Tab           | Focus the previous window in the stack (Wraps from the first window to the last)                                               |
 | Meta+Shift+A             | Move window left (Moves window out of and into columns)                                                                        |
 | Meta+Shift+D             | Move window right (Moves window out of and into columns)                                                                       |
 | Meta+Shift+W             | Move window up                                                                                                                 |
@@ -209,8 +211,9 @@ re-cascades the column.
 (`Meta+Shift+Tab`) flip through the windows of the focused column when it is
 stacked: forward goes top to bottom and wraps to the first window, backward
 does the opposite. The newly focused window becomes the front card of the
-cascade. In a non-stacked column, a single-window column or a floating window
-the shortcuts do nothing.
+cascade. In a non-stacked column or a single-window column the shortcuts do
+nothing. A floating window has no stack either; a floating dialog is handled
+like its parent window, exactly as the other focus shortcuts do.
 
 ### Install
 
