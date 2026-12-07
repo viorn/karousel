@@ -60,6 +60,16 @@
                                             </widget>
                                         </item>
                                         <item>
+                                            <widget class="QCheckBox" name="kcfg_groupSameClass">
+                                                <property name="text">
+                                                    <string>Group windows of the same class into stacks</string>
+                                                </property>
+                                                <property name="toolTip">
+                                                    <string>New tiled windows join a stacked column of the same class. Only works together with 'Stack columns by default'</string>
+                                                </property>
+                                            </widget>
+                                        </item>
+                                        <item>
                                             <widget class="QCheckBox" name="kcfg_resizeNeighborColumn">
                                                 <property name="text">
                                                     <string>Resize neighbor column on edge resize</string>

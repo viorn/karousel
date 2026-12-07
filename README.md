@@ -167,6 +167,17 @@ open windows are re-evaluated then too.
 > take effect after a re-login, not after a D-Bus reload (`karousel-toolbox`
 > prints a warning about it).
 
+### Group windows of the same class into stacks
+
+The `Behavior` tab has a "Group windows of the same class into stacks"
+checkbox. Together with "Stack columns by default" it makes a window that
+becomes tiled join an existing stacked column of the same application class
+(`resourceClass`) instead of opening a new column. The last focused matching
+column wins, otherwise the rightmost one. A column unstacked with the
+toggle-stacked shortcut is left alone. This applies when a window opens tiled,
+when it is tiled manually, and when "Tile all floating windows" runs it; it
+needs a script restart like every other setting.
+
 ### Install
 
 ```bash
