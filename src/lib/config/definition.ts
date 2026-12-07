@@ -55,6 +55,10 @@ const defaultWindowRules = `[
         "class": "jetbrains-.*",
         "caption": "Unstash Changes|Paths Affected by stash@.*",
         "tile": true
+    },
+    {
+        "class": "konsole.*",
+        "tile": true
     }
 ]`;
 
@@ -62,12 +66,12 @@ const configDef = [
     {
         name: "gapsOuterTop",
         type: "UInt",
-        default: 16,
+        default: 8,
     },
     {
         name: "gapsOuterBottom",
         type: "UInt",
-        default: 16,
+        default: 8,
     },
     {
         name: "gapsOuterLeft",
@@ -107,7 +111,7 @@ const configDef = [
     {
         name: "presetWidths",
         type: "String",
-        default: "50%, 100%",
+        default: "50%, 75%, 100%",
     },
     {
         name: "verticalResizeStep",
@@ -122,12 +126,12 @@ const configDef = [
     {
         name: "untileOnDrag",
         type: "Bool",
-        default: true,
+        default: false,
     },
     {
         name: "floatingByDefault",
         type: "Bool",
-        default: false,
+        default: true,
     },
     {
         name: "cursorFollowsFocus",
@@ -137,12 +141,12 @@ const configDef = [
     {
         name: "stackColumnsByDefault",
         type: "Bool",
-        default: false,
+        default: true,
     },
     {
         name: "groupSameClass",
         type: "Bool",
-        default: false,
+        default: true,
     },
     {
         name: "resizeNeighborColumn",
@@ -177,12 +181,12 @@ const configDef = [
     {
         name: "gestureScroll",
         type: "Bool",
-        default: false,
+        default: true,
     },
     {
         name: "gestureScrollInvert",
         type: "Bool",
-        default: false,
+        default: true,
     },
     {
         name: "gestureScrollStep",
