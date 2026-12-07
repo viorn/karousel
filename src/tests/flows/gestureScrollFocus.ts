@@ -146,3 +146,42 @@ tests.register("Gesture scroll focus", 15, () => {
         Assert.assert(workspaceMock.activeWindow === client1, { message: "the focus should stay on the floating window" });
     }
 });
+
+tests.register("Gesture scroll focus at the left edge", 10, () => {
+    const config = getDefaultConfig();
+    config.gestureScroll = true;
+    config.gestureScrollFocus = true;
+    config.gestureScrollStep = 1;
+    const { qtMock, workspaceMock, world } = init(config);
+
+    // Two equally wide windows fill the screen at the left edge. The focus is on the right one,
+    // so a tie-break by the focused column would keep the focus away from the edge.
+    const [client1, client2] = workspaceMock.createClientsWithWidths(380, 380, 380);
+    qtMock.fireShortcut("karousel-focus-2"); // client2 focused at the right edge
+    Assert.assert(workspaceMock.activeWindow === client2);
+
+    world.gestureScroll(-1000); // all the way to the left edge
+    world.gestureScrollFinish();
+    Assert.equal(client1.getActualFrameGeometry().x, tilingArea.x);
+    Assert.assert(workspaceMock.activeWindow === client1, { message: "at the left edge the leftmost window should be focused" });
+});
+
+tests.register("Gesture scroll focus at the right edge", 10, () => {
+    const config = getDefaultConfig();
+    config.gestureScroll = true;
+    config.gestureScrollFocus = true;
+    config.gestureScrollStep = 1;
+    const { qtMock, workspaceMock, world } = init(config);
+
+    // Two equally wide windows fill the screen at the right edge. The focus is on the left one,
+    // so a tie-break by the focused column would keep the focus away from the edge.
+    const [, client2, client3] = workspaceMock.createClientsWithWidths(380, 380, 380);
+    qtMock.fireShortcut("karousel-focus-1"); // scrolled to the left edge
+    qtMock.fireShortcut("karousel-focus-2"); // client2 focused, still at the left edge
+    Assert.assert(workspaceMock.activeWindow === client2);
+
+    world.gestureScroll(1000); // all the way to the right edge
+    world.gestureScrollFinish();
+    Assert.equal(rectRight(client3.getActualFrameGeometry()), rectRight(tilingArea));
+    Assert.assert(workspaceMock.activeWindow === client3, { message: "at the right edge the rightmost window should be focused" });
+});

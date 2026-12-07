@@ -235,8 +235,11 @@ class Grid {
 
     // The column the user is most likely looking at: the visible column whose center is the
     // closest to the center of the visible area. On a tie, the last focused column wins, so that
-    // the focus doesn't wander when the visible area is exactly between two columns.
-    public getColumnInView(visibleRange: Range) {
+    // the focus doesn't wander when the visible area is exactly between two columns. When the
+    // view is scrolled all the way to an edge, the tie is instead resolved towards the edge, so
+    // that two equally wide windows filling the screen don't keep the focus away from the
+    // leftmost (or rightmost) window.
+    public getColumnInView(visibleRange: Range, tieBreak: "last-focused" | "leftmost" | "rightmost" = "last-focused") {
         const visibleCenter = Range.center(visibleRange);
         const lastFocusedColumn = this.getLastFocusedColumn();
         let columnInView: Column|null = null;
@@ -249,8 +252,13 @@ class Grid {
             if (distance > smallestDistance) {
                 continue;
             }
-            if (distance === smallestDistance && column !== lastFocusedColumn) {
-                continue;
+            if (distance === smallestDistance) {
+                if (tieBreak === "leftmost") {
+                    continue; // the iteration goes left to right, so the first column wins
+                }
+                if (tieBreak === "last-focused" && column !== lastFocusedColumn) {
+                    continue;
+                }
             }
             columnInView = column;
             smallestDistance = distance;

@@ -114,6 +114,14 @@ class Desktop {
         return this.config.clamper.clampScrollX(this, x);
     }
 
+    private isAtScrollStart() {
+        return this.clampScrollX(this.scrollX - 1) === this.scrollX;
+    }
+
+    private isAtScrollEnd() {
+        return this.clampScrollX(this.scrollX + 1) === this.scrollX;
+    }
+
     public setScroll(x: number, force: boolean) {
         const oldScrollX = this.scrollX;
         this.scrollX = force ? x : this.clampScrollX(x);
@@ -152,7 +160,8 @@ class Desktop {
             // focus it even if the previously focused window is still visible. Otherwise the focus
             // stays on a window the user isn't looking at, and it gets restored (along with the
             // scroll position) when the user leaves this desktop and comes back.
-            const columnInView = this.grid.getColumnInView(visibleRange);
+            const tieBreak = this.isAtScrollEnd() ? "rightmost" : this.isAtScrollStart() ? "leftmost" : "last-focused";
+            const columnInView = this.grid.getColumnInView(visibleRange, tieBreak);
             if (columnInView !== null) {
                 const windowToFocus = columnInView.getWindowToFocus();
                 if (!windowToFocus.isFocused()) {
