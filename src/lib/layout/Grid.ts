@@ -116,6 +116,51 @@ class Grid {
         return null;
     }
 
+    public groupSameClassWindows() {
+        interface Entry {
+            window: Window;
+            column: Column;
+            resourceClass: string;
+        }
+
+        const entries: Entry[] = [];
+        for (const column of this.columns.iterator()) {
+            for (const window of column.getWindows()) {
+                const resourceClass = normalizeResourceClass(window.client.kwinClient.resourceClass);
+                if (resourceClass !== "") {
+                    entries.push({ window, column, resourceClass });
+                }
+            }
+        }
+
+        const groups = new Map<string, Entry[]>();
+        for (const entry of entries) {
+            const group = groups.get(entry.resourceClass);
+            if (group === undefined) {
+                groups.set(entry.resourceClass, [entry]);
+            } else {
+                group.push(entry);
+            }
+        }
+
+        let changed = false;
+        for (const group of groups.values()) {
+            if (group.length < 2) {
+                continue;
+            }
+            const targetColumn = group[0].column;
+            for (const entry of group.slice(1)) {
+                entry.window.moveToColumn(targetColumn, true, FocusPassing.Type.None);
+                changed = true;
+            }
+            targetColumn.setStacked(true);
+        }
+
+        if (changed) {
+            this.desktop.onLayoutChanged();
+        }
+    }
+
     private columnsSetX(firstMovedColumn: Column|null) {
         const lastUnmovedColumn = firstMovedColumn === null ? this.columns.getLast() : this.columns.getPrev(firstMovedColumn);
         let x = lastUnmovedColumn === null ? 0 : lastUnmovedColumn.getRight() + this.config.gapsInnerHorizontal;

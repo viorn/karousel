@@ -64,6 +64,10 @@ class Column {
         return this.windows.getLast()!;
     }
 
+    public *getWindows() {
+        yield* this.windows.iterator();
+    }
+
     public getAboveWindow(window: Window) {
         return this.windows.getPrev(window);
     }
@@ -78,6 +82,14 @@ class Column {
 
     public isStacked() {
         return this.stacked;
+    }
+
+    public setStacked(stacked: boolean) {
+        if (this.stacked === stacked) {
+            return;
+        }
+        this.stacked = stacked;
+        this.grid.desktop.onLayoutChanged();
     }
 
     public hasWindowOfClass(normalizedResourceClass: string) {

@@ -184,6 +184,14 @@ class Actions {
         cm.tileAllFloatingOnCurrentDesktop();
     };
 
+    public readonly windowsGroupSameClass = (cm: ClientManager, dm: DesktopManager) => {
+        const desktop = dm.getCurrentDesktop();
+        if (desktop === undefined) {
+            return;
+        }
+        desktop.grid.groupSameClassWindows();
+    };
+
     public readonly columnMoveLeft = (cm: ClientManager, dm: DesktopManager, window: Window, column: Column, grid: Grid) => {
         grid.moveColumnLeft(column);
     };
