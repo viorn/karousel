@@ -186,6 +186,13 @@ two or more windows moves all of them into the column of the first one, in scan
 order. Columns that become empty disappear and the target column is forced into
 stacked mode. It ignores both grouping settings and the current stacked state.
 
+`windows-group-focused-class` is the single-class variant: bind it in KDE
+System Settings (also unassigned by default), focus a tiled window and it moves
+every tiled window of that class on the current desktop into the focused
+window's column, appends them below the existing ones in desktop scan order and
+stacks the column. Other columns are untouched, emptied columns disappear, and
+a floating focus or an empty class does nothing.
+
 ### Install
 
 ```bash
