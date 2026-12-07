@@ -16,11 +16,13 @@ function getKeyBindings(world: World, actions: Actions): KeyBinding[] {
         {
             name: "windows-group-same-class",
             description: "Group tiled windows of the same class into stacks on the current desktop",
+            defaultKeySequence: "Meta+Shift+X",
             action: () => world.do(actions.windowsGroupSameClass),
         },
         {
             name: "windows-group-focused-class",
             description: "Gather all tiled windows of the focused window's class into a stack on the current desktop",
+            defaultKeySequence: "Meta+Alt+X",
             action: () => world.doIfTiledFocused(actions.windowsGroupFocusedClass),
         },
         {
