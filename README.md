@@ -203,6 +203,15 @@ example the tab bar) for client-side-decorated apps like Firefox. Changing the
 focus inside the stack moves the newly focused window to the bottom slot and
 re-cascades the column.
 
+### Cycle focus inside a stack
+
+`focus-stack-next` (`Meta+Tab`) and `focus-stack-previous`
+(`Meta+Shift+Tab`) flip through the windows of the focused column when it is
+stacked: forward goes top to bottom and wraps to the first window, backward
+does the opposite. The newly focused window becomes the front card of the
+cascade. In a non-stacked column, a single-window column or a floating window
+the shortcuts do nothing.
+
 ### Install
 
 ```bash

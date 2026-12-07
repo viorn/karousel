@@ -72,6 +72,20 @@ function getKeyBindings(world: World, actions: Actions): KeyBinding[] {
             action: () => world.do(actions.focusEnd),
         },
         {
+            name: "focus-stack-next",
+            description: "Focus the next window in the stack",
+            comment: "Wraps from the last window to the first",
+            defaultKeySequence: "Meta+Tab",
+            action: () => world.doIfTiledFocused(actions.focusStackNext),
+        },
+        {
+            name: "focus-stack-previous",
+            description: "Focus the previous window in the stack",
+            comment: "Wraps from the first window to the last",
+            defaultKeySequence: "Meta+Shift+Tab",
+            action: () => world.doIfTiledFocused(actions.focusStackPrevious),
+        },
+        {
             name: "window-move-left",
             description: "Move window left",
             comment: "Moves window out of and into columns",

@@ -87,6 +87,16 @@ class Actions {
         lastColumn.getWindowToFocus().focus();
     };
 
+    public readonly focusStackNext = (cm: ClientManager, dm: DesktopManager, window: Window, column: Column) => {
+        const nextWindow = column.getBelowWindow(window) ?? column.getFirstWindow();
+        nextWindow.focus();
+    };
+
+    public readonly focusStackPrevious = (cm: ClientManager, dm: DesktopManager, window: Window, column: Column) => {
+        const previousWindow = column.getAboveWindow(window) ?? column.getLastWindow();
+        previousWindow.focus();
+    };
+
     public readonly windowMoveLeft = (cm: ClientManager, dm: DesktopManager, window: Window, column: Column, grid: Grid) => {
         if (column.getWindowCount() === 1) {
             // move from own column into existing column
