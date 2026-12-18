@@ -28,13 +28,13 @@ function getKeyBindings(world: World, actions: Actions): KeyBinding[] {
         {
             name: "focus-left",
             description: "Move focus left",
-            defaultKeySequence: "Meta+Ctrl+H",
+            defaultKeySequence: "Meta+Left",
             action: () => world.doIfTiledFocused(actions.focusLeft),
         },
         {
             name: "focus-right",
             description: "Move focus right",
-            defaultKeySequence: "Meta+Ctrl+L",
+            defaultKeySequence: "Meta+Right",
             action: () => world.doIfTiledFocused(actions.focusRight),
         },
         {
@@ -89,14 +89,14 @@ function getKeyBindings(world: World, actions: Actions): KeyBinding[] {
             name: "window-move-left",
             description: "Move window left",
             comment: "Moves window out of and into columns",
-            defaultKeySequence: "Meta+Shift+A",
+            defaultKeySequence: "Meta+Shift+Left",
             action: () => world.doIfTiledFocused(actions.windowMoveLeft),
         },
         {
             name: "window-move-right",
             description: "Move window right",
             comment: "Moves window out of and into columns",
-            defaultKeySequence: "Meta+Shift+D",
+            defaultKeySequence: "Meta+Shift+Right",
             action: () => world.doIfTiledFocused(actions.windowMoveRight),
         },
         {

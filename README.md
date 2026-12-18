@@ -35,19 +35,21 @@ Here's the default ones:
 | Shortcut                 | Action                                                                                                                         |
 | ---                      | ---                                                                                                                            |
 | Meta+Space               | Toggle floating                                                                                                                |
-| Meta+Shift+Space         | Tile all floating windows on the current desktop                                                                               |
-| Meta+A                   | Move focus left                                                                                                                |
-| Meta+D                   | Move focus right (Clashes with default KDE shortcuts, may require manual remapping)                                            |
-| Meta+W                   | Move focus up (Clashes with default KDE shortcuts, may require manual remapping)                                               |
-| Meta+S                   | Move focus down (Clashes with default KDE shortcuts, may require manual remapping)                                             |
+| Meta+Shift+Space         | Tile all floating windows on the current desktop (One-way: never floats a window)                                              |
+| Meta+Shift+X             | Group tiled windows of the same class into stacks on the current desktop                                                       |
+| Meta+Alt+X               | Gather all tiled windows of the focused window's class into a stack on the current desktop                                     |
+| Meta+Left                | Move focus left                                                                                                                |
+| Meta+Right               | Move focus right                                                                                                               |
+| Meta+Ctrl+K              | Move focus up                                                                                                                  |
+| Meta+Ctrl+J              | Move focus down                                                                                                                |
 | (unassigned)             | Move focus to the next window in grid                                                                                          |
 | (unassigned)             | Move focus to the previous window in grid                                                                                      |
 | Meta+Home                | Move focus to start                                                                                                            |
 | Meta+End                 | Move focus to end                                                                                                              |
 | Meta+Tab                 | Focus the next window in the stack (Wraps from the last window to the first)                                                   |
 | Meta+Shift+Tab           | Focus the previous window in the stack (Wraps from the first window to the last)                                               |
-| Meta+Shift+A             | Move window left (Moves window out of and into columns)                                                                        |
-| Meta+Shift+D             | Move window right (Moves window out of and into columns)                                                                       |
+| Meta+Shift+Left          | Move window left (Moves window out of and into columns)                                                                        |
+| Meta+Shift+Right         | Move window right (Moves window out of and into columns)                                                                       |
 | Meta+Shift+W             | Move window up                                                                                                                 |
 | Meta+Shift+S             | Move window down                                                                                                               |
 | (unassigned)             | Move window to the next position in grid                                                                                       |
@@ -67,8 +69,8 @@ Here's the default ones:
 | Meta+Ctrl+-              | Decrease column width                                                                                                          |
 | (unassigned)             | Increase column width to maximum                                                                                               |
 | (unassigned)             | Decrease column width to minimum                                                                                               |
-| Meta+R                   | Cycle through preset column widths                                                                                             |
-| Meta+Shift+R             | Cycle through preset column widths in reverse                                                                                  |
+| Meta+Ctrl+W              | Cycle through preset column widths                                                                                             |
+| Meta+Ctrl+Shift+W        | Cycle through preset column widths in reverse                                                                                  |
 | Meta+Ctrl+X              | Equalize widths of visible columns                                                                                             |
 | Meta+Ctrl+A              | Squeeze left column onto the screen (Clashes with default KDE shortcuts, may require manual remapping)                         |
 | Meta+Ctrl+D              | Squeeze right column onto the screen                                                                                           |
@@ -82,7 +84,7 @@ Here's the default ones:
 | Meta+Ctrl+Return         | Move Karousel grid to the current screen                                                                                       |
 | (unassigned)             | Move this and all following columns to the next desktop                                                                        |
 | (unassigned)             | Move this and all following columns to the previous desktop                                                                    |
-| Meta+[N]                 | Move focus to column N (Clashes with default KDE shortcuts, may require manual remapping)                                      |
+| Meta+Ctrl+[N]            | Move focus to column N                                                                                                         |
 | Meta+Shift+[N]           | Move window to column N (Requires manual remapping according to your keyboard layout, e.g. Meta+Shift+1 -> Meta+!)             |
 | Meta+Ctrl+Shift+[N]      | Move column to position N (Requires manual remapping according to your keyboard layout, e.g. Meta+Ctrl+Shift+1 -> Meta+Ctrl+!) |
 | Meta+Ctrl+Shift+F[N]     | Move column to desktop N                                                                                                       |
@@ -93,23 +95,30 @@ Here's the default ones:
 Personal fork of [peterfajdiga/karousel](https://github.com/peterfajdiga/karousel).
 Upstream is kept as the `upstream` remote, this fork is `origin`.
 
-### KDE-safe default shortcuts
+### Default shortcuts
 
 Several upstream defaults collide with stock Plasma 6 shortcuts, and since an
 existing KDE binding always wins, those actions silently end up with no key at
-all (`focus-right`/`focus-up`/`focus-down`, `focus-1..9`, `cycle-preset-widths`,
-`cycle-preset-widths-reverse`). This fork moves them to a vim-style set that is
-free on a stock KDE setup, without touching any KDE default:
+all. This fork moves them to the maintainer's working set:
 
 | Action                        | Upstream                 | This fork                |
 | ----------------------------- | ------------------------ | ------------------------ |
-| `focus-left`                  | `Meta+A`                 | `Meta+Ctrl+H`            |
+| `focus-left`                  | `Meta+A`                 | `Meta+Left`              |
 | `focus-down`                  | `Meta+S`                 | `Meta+Ctrl+J`            |
 | `focus-up`                    | `Meta+W`                 | `Meta+Ctrl+K`            |
-| `focus-right`                 | `Meta+D`                 | `Meta+Ctrl+L`            |
+| `focus-right`                 | `Meta+D`                 | `Meta+Right`             |
 | `focus-N` (N = 1..9)          | `Meta+N`                 | `Meta+Ctrl+N`            |
 | `cycle-preset-widths`         | `Meta+R`                 | `Meta+Ctrl+W`            |
 | `cycle-preset-widths-reverse` | `Meta+Shift+R`           | `Meta+Ctrl+Shift+W`      |
+| `window-move-left`            | `Meta+Shift+A`           | `Meta+Shift+Left`        |
+| `window-move-right`           | `Meta+Shift+D`           | `Meta+Shift+Right`       |
+
+The arrow bindings (`Meta+Left`/`Right` and `Meta+Shift+Left`/`Right`) are not
+free on a stock KDE setup: they collide with `Window Quick Tile Left`/`Right`
+and `Window to Previous`/`Next Screen`. The working setup clears those KDE
+shortcuts so Karousel gets the arrows; the vim-style bindings
+(`Meta+Ctrl+H`/`L` and `Meta+Shift+A`/`D`) can be kept as alternates in System
+Settings.
 
 `column-width-increase`/`decrease` keep `Meta+Ctrl++` / `Meta+Ctrl+-` — note
 that `+` requires Shift on most layouts, so on a regular keyboard only the
