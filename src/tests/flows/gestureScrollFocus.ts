@@ -25,20 +25,20 @@ tests.register("Gesture scroll focus", 15, () => {
         Assert.assert(workspaceMock.activeWindow === client1);
     }
 
-    // A window doesn't have to be entirely in view: a wide window which is only partially visible
-    // still wins over a narrow window which is entirely visible, if its center is closer to the
-    // center of the screen
+    // At the left edge the leftmost window wins, even when the wide middle window is closer
+    // to the center of the screen
     {
         const { qtMock, workspaceMock, world } = init(config);
         const [client1, client2, client3] = workspaceMock.createClientsWithWidths(200, 700, 400);
         Assert.assert(workspaceMock.activeWindow === client3);
 
-        // scrolled to the left edge: client1 is entirely in view, but client2 is centered
+        // scrolled to the left edge: client1 is narrow and client2 is centered, but the edge
+        // window must stay reachable
         world.gestureScroll(-548);
         world.gestureScrollFinish();
-        Assert.assert(workspaceMock.activeWindow === client2);
-        // focusing the lazy way also scrolls the focused window entirely into view
-        Assert.equal(rectRight(client2.getActualFrameGeometry()), rectRight(tilingArea));
+        Assert.assert(workspaceMock.activeWindow === client1);
+        Assert.equal(client1.getActualFrameGeometry().x, tilingArea.x);
+        Assert.equal(client2.getActualFrameGeometry().x, tilingArea.x + 200 + gapH);
     }
 
     // When more than one window is in view, the one whose center is the closest to the center of
@@ -59,7 +59,7 @@ tests.register("Gesture scroll focus", 15, () => {
         world.gestureScroll(-55);
         world.gestureScrollFinish();
         Assert.equal(client1.getActualFrameGeometry().x, tilingArea.x);
-        Assert.assert(workspaceMock.activeWindow === client2);
+        Assert.assert(workspaceMock.activeWindow === client1, { message: "at the left edge the leftmost window should be focused" });
     }
 
     // Two equally distant windows are in view: the focus doesn't wander
@@ -184,4 +184,39 @@ tests.register("Gesture scroll focus at the right edge", 10, () => {
     world.gestureScrollFinish();
     Assert.equal(rectRight(client3.getActualFrameGeometry()), rectRight(tilingArea));
     Assert.assert(workspaceMock.activeWindow === client3, { message: "at the right edge the rightmost window should be focused" });
+});
+
+tests.register("Gesture scroll focus picks a narrow window at the left edge", 10, () => {
+    const config = getDefaultConfig();
+    config.gestureScroll = true;
+    config.gestureScrollFocus = true;
+    config.gestureScrollStep = 1;
+    const { workspaceMock, world } = init(config);
+
+    // The leftmost window is narrow, so the center rule would focus the wide middle window
+    // instead. At the very left edge the edge window must win regardless.
+    const [client1, , client3] = workspaceMock.createClientsWithWidths(60, 500, 400);
+    Assert.assert(workspaceMock.activeWindow === client3, { message: "sanity check: the rightmost window starts focused" });
+
+    world.gestureScroll(-1000);
+    world.gestureScrollFinish();
+    Assert.assert(workspaceMock.activeWindow === client1, { message: "the narrow leftmost window should be focused at the left edge" });
+});
+
+tests.register("Gesture scroll focus picks a narrow window at the right edge", 10, () => {
+    const config = getDefaultConfig();
+    config.gestureScroll = true;
+    config.gestureScrollFocus = true;
+    config.gestureScrollStep = 1;
+    const { qtMock, workspaceMock, world } = init(config);
+
+    // The rightmost window is narrow, so the center rule would focus the wide middle window
+    // instead. At the very right edge the edge window must win regardless.
+    const [client1, , client3] = workspaceMock.createClientsWithWidths(400, 500, 60);
+    qtMock.fireShortcut("karousel-focus-1"); // client1 focused and scrolled to the left edge
+    Assert.assert(workspaceMock.activeWindow === client1);
+
+    world.gestureScroll(1000);
+    world.gestureScrollFinish();
+    Assert.assert(workspaceMock.activeWindow === client3, { message: "the narrow rightmost window should be focused at the right edge" });
 });

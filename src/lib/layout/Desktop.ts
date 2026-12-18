@@ -159,9 +159,14 @@ class Desktop {
             // After a gesture the user is looking at the window in the middle of the screen, so
             // focus it even if the previously focused window is still visible. Otherwise the focus
             // stays on a window the user isn't looking at, and it gets restored (along with the
-            // scroll position) when the user leaves this desktop and comes back.
-            const tieBreak = this.isAtScrollEnd() ? "rightmost" : this.isAtScrollStart() ? "leftmost" : "last-focused";
-            const columnInView = this.grid.getColumnInView(visibleRange, tieBreak);
+            // scroll position) when the user leaves this desktop and comes back. Once the gesture
+            // reaches the left or right end of the grid, focus the edge column instead: the
+            // center rule would keep skipping a narrow edge window forever.
+            const columnInView = this.isAtScrollStart() ?
+                this.grid.getVisibleColumnAtEdge(visibleRange, "left") :
+                this.isAtScrollEnd() ?
+                    this.grid.getVisibleColumnAtEdge(visibleRange, "right") :
+                    this.grid.getColumnInView(visibleRange);
             if (columnInView !== null) {
                 const windowToFocus = columnInView.getWindowToFocus();
                 if (!windowToFocus.isFocused()) {
